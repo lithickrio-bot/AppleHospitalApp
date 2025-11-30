@@ -1,0 +1,45 @@
+@model IEnumerable<HospitalSingletonApp.Models.Patient>
+
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Patients</h4>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Add Patient</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">No patients found.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>NHS Number</th>
+                        <th>DOB</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.FullName</td>
+                        <td>@p.NHSNumber</td>
+                        <td>@p.DateOfBirth.ToString("dd MMM yyyy")</td>
+                        <td>@p.Gender</td>
+                        <td>@p.Phone</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

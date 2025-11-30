@@ -1,0 +1,103 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var todaysAppointments = ViewBag.TodaysAppointments as IEnumerable<HospitalSingletonApp.Models.Appointment>;
+    string[] labels = ViewBag.Last7DaysLabels ?? Array.Empty<string>();
+    int[] values = ViewBag.VitalsPerDay ?? Array.Empty<int>();
+}
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Patients</h6>
+                <h3 class="fw-bold">@ViewBag.TotalPatients</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Clinicians</h6>
+                <h3 class="fw-bold">@ViewBag.TotalClinicians</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h6 class="text-muted">Today's Appointments</h6>
+                <h3 class="fw-bold">@todaysAppointments?.Count()</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                Vital Readings (Last 7 Days)
+            </div>
+            <div class="card-body">
+                <canvas id="vitalsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                Today's Appointments
+            </div>
+            <div class="card-body">
+                @if (todaysAppointments == null || !todaysAppointments.Any())
+                {
+                    <p class="text-muted">No appointments scheduled for today.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var appt in todaysAppointments)
+                        {
+                            <li class="list-group-item">
+                                <div class="fw-bold">@appt.StartTime.ToString("HH:mm") - @appt.Patient?.FullName</div>
+                                <div class="small text-muted">@appt.Clinician?.FullName (@appt.Clinician?.Department)</div>
+                                <div class="small">@appt.Reason</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const labels = @System.Text.Json.JsonSerializer.Serialize(labels);
+        const values = @System.Text.Json.JsonSerializer.Serialize(values);
+
+        const ctx = document.getElementById('vitalsChart');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Vital readings recorded',
+                    data: values,
+                    tension: 0.3,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}
